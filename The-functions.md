@@ -15,29 +15,10 @@ int	ft_clean(char *str);
 # Table of Contents
 
 - [Introduction](#introduction)
-- [Concepts](#concepts)
 - [The functions](#the-functions)
   - [get_next_line](#get_next_line)
-
-# Concepts
-
-## What is a FD and how do I obtain it
-
-FD or file descriptor is an identifier for a process or other input/output resources. To get an fd for a file we can for instance use the C open() function, which, as per stated in the manual:
-
-> On success, open(), openat(), and creat() return the new file descriptor (a nonnegative integer). On error, -1 is returned and [errno](https://man7.org/linux/man-pages/man3/errno.3.html) is set to indicate the error.
-
-This ```fd``` value tipically can range from 0 to FOPEN_MAX, where FOPEN_MAX is a macro that The C standard says that:
-
-> expands to an integer constant expression that is the minimum number of files that the implementation guarantees can be open simultaneously.
-
-## Reading a line and when does a line stops
-
-After we make sure we have a valid fd (greater than 0 and smaller or equal to FOPEN_MAX), we have then to make sure our BUFFER_SIZE is valid. For the prototype ``` ssize_t read(int fd, void *buf, size_t count);```, the manual says that:
-
-> read() attempts to read up to _count_ bytes from file descriptor fd into the buffer starting at buf.
-
-In our case, _count_ will be our BUFFER_SIZE (in our header we will specify a default value for it, but during evaluation this value can be modified to whatever). So then we procede to read until we can find the end of a line. We know the end of the line was reached (or maybe even surpassed, depending on how many characters we've read), if in our *buf we have present a ```\n```.
+    - [What is a FD and how do I obtain it](#what-is-a-fd-and-how-do-i-obtain-it)
+    - [Reading a line and when does a line stops](reading-a-line-and-when-does-a-line-stops)
 
 # The functions
 
@@ -71,3 +52,25 @@ char	*get_next_line(int fd)
 	return (next_line);
 }
 ```
+
+### What is a FD and how do I obtain it
+
+FD or file descriptor is an identifier for a process or other input/output resources. To get an fd for a file we can for instance use the C open() function, which, as per stated in the manual:
+
+> On success, open(), openat(), and creat() return the new file descriptor (a nonnegative integer). On error, -1 is returned and [errno](https://man7.org/linux/man-pages/man3/errno.3.html) is set to indicate the error.
+
+This ```fd``` value tipically can range from 0 to FOPEN_MAX, where FOPEN_MAX is a macro that The C standard says that:
+
+> expands to an integer constant expression that is the minimum number of files that the implementation guarantees can be open simultaneously.
+
+### Reading a line and when does a line stops
+
+After we make sure we have a valid fd (greater than 0 and smaller or equal to FOPEN_MAX), we have then to make sure our BUFFER_SIZE is valid. For the prototype ``` ssize_t read(int fd, void *buf, size_t count);```, the manual says that:
+
+> read() attempts to read up to _count_ bytes from file descriptor fd into the buffer starting at buf.
+
+In our case, _count_ will be our BUFFER_SIZE (in our header we will specify a default value for it, but during evaluation this value can be modified to whatever). So then we procede to read until we can find the end of a line. We know the end of the line was reached (or maybe even surpassed, depending on how many characters we've read), if in our *buf we have present a ```\n```.
+
+**‼️NOTE:** Remember that, when reading, an error can occur and it can return a negative value. If that happens, as per stated on subject (we can have NO memory leaks), we have to free all allocated memory and return NULL.
+
+If we for example have a BUFFER_SIZE of 10 and read the following line ```abc\ndenf\ng```, we can't return anything else other than what's before the FIRST ```\n``` (and including it). So we will return our next_line but keep in our static everything that was read after that new line. We also don't have to read if our static already have a new line in it, i.e. our next_line would be equal to ```abc\n``` and our static variable would be ```denf\ng```. When our get_next_line function was called again, we would already have a ```\n``` in our static, thus we wouldn't need to read, just to return ```denf\n``` as our next_line. Now on the third call of get_next_line we would simply have ```g``` in our static and no new line, but we still need to save it to our next_line variable before starting to read again.
