@@ -33,9 +33,11 @@ This ```fd``` value tipically can range from 0 to FOPEN_MAX, where FOPEN_MAX is 
 
 ## Reading a line and when does a line stops
 
-When we have a valid fd (greater than 0 and smaller or equal to FOPEN_MAX) we can try and read the file.
+After we make sure we have a valid fd (greater than 0 and smaller or equal to FOPEN_MAX), we have then to make sure our BUFFER_SIZE is valid. For the prototype ``` ssize_t read(int fd, void *buf, size_t count);```, the manual says that:
 
-## Mallocs, frees and statics
+> read() attempts to read up to _count_ bytes from file descriptor fd into the buffer starting at buf.
+
+In our case, _count_ will be our BUFFER_SIZE (in our header we will specify a default value for it, but during evaluation this value can be modified to whatever). So then we procede to read until we can find the end of a line. We know the end of the line was reached (or maybe even surpassed, depending on how many characters we've read), if in our *buf we have present a ```\n```.
 
 # The functions
 
