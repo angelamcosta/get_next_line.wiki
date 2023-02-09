@@ -149,5 +149,5 @@ int	ft_clean(char *str)
 }
 ```
 
-The purpose of this function is to clean our static so that we can keep using it to read or, if we have a ```\n```, clean up until the new line and keep the rest of what was read for the next iteration of the get_next_line function.
+The purpose of this function is to clean our static so that we can keep using it to read our file or, if we have a ```\n```, clean up until the new line and keep the rest of what was read for the next iteration of the get_next_line function.
 
