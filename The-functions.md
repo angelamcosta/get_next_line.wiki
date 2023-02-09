@@ -21,6 +21,7 @@ int	ft_clean(char *str);
     - [Reading a line and when does a line stops](reading-a-line-and-when-does-a-line-stops)
   - [ft_strjoin and ft_strlen](#ft_strjoin-and-ft_strlen)
   - [ft_clean](#ft_clean)
+  - [get_next_line_bonus](#get_next_line_bonus)
 
 # The functions
 
@@ -151,3 +152,36 @@ int	ft_clean(char *str)
 
 The purpose of this function is to clean our static so that we can keep using it to read our file or, if we have a ```\n```, clean up until the new line and keep the rest of what was read for the next iteration of the get_next_line function.
 
+## get_next_line_bonus
+
+```c
+char	*get_next_line(int fd)
+{
+	static char	line[FOPEN_MAX][BUFFER_SIZE + 1];
+	char		*next_line;
+	int			i;
+
+	if (fd < 0 || BUFFER_SIZE < 1 || FOPEN_MAX < fd)
+		return (0);
+	next_line = ft_strjoin(0, line[fd]);
+	if (ft_clean(line[fd]) > 0)
+		return (next_line);
+	i = read(fd, line[fd], BUFFER_SIZE);
+	if (i < 0)
+	{
+		free(next_line);
+		return (NULL);
+	}
+	while (i > 0)
+	{
+		next_line = ft_strjoin(next_line, line[fd]);
+		if (ft_clean(line[fd]) > 0)
+			break ;
+		i = read(fd, line[fd], BUFFER_SIZE);
+	}
+	return (next_line);
+}
+```
+
+
+Since we've decided to use a static variable to deal with the buffer, the bonus is pretty easy to solve. The main difference is that our static is now a multidimensional array, so our get_next_line function is sligthly modified to access the array in the fd position that is being passed.
